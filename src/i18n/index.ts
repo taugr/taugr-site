@@ -489,6 +489,13 @@ const PROJECT_TRANSLATIONS: Record<
         'Mapa estático y adaptado a móviles para encontrar aparcamientos para bicicletas cercanos en el Reino Unido, Irlanda, España y Armenia.',
       imageAlt: 'Icono de Bike Neuks',
     },
+    ornaments: {
+      description:
+        'Convierte un nombre o una frase breve en una obra inspirada en la ornamentación armenia. Elige un diseño o pinta el tuyo. Con una cuenta nueva puedes crear hasta cinco imágenes gratis al día.',
+      imageAlt: 'Icono de Ornaments con una granada roja',
+      screenshotAlt:
+        'Página de inicio de Ornaments con la palabra Confidence en caligrafía, el botón para abrir el estudio y la oferta diaria de imágenes gratuitas.',
+    },
     'rail-atlas': {
       description:
         'Explora los servicios ferroviarios en tiempo real de Gran Bretaña en un mapa 3D interactivo, con posiciones estimadas, destinos y estado del servicio.',
@@ -554,6 +561,13 @@ const PROJECT_TRANSLATIONS: Record<
       description:
         'Ստատիկ, բջջային սարքերին հարմարեցված քարտեզ՝ Մեծ Բրիտանիայում, Իռլանդիայում, Իսպանիայում և Հայաստանում մոտակա հեծանվակայանները գտնելու համար։',
       imageAlt: 'Bike Neuks-ի պատկերակը',
+    },
+    ornaments: {
+      description:
+        'Անունը կամ կարճ արտահայտությունը վերածեք հայկական զարդանախշերից ոգեշնչված պատկերի։ Ընտրեք պատրաստի զարդանախշ կամ գունավորեք ձերը։ Նոր հաշվով կարող եք օրական մինչև հինգ անվճար պատկեր ստեղծել։',
+      imageAlt: 'Ornaments-ի պատկերակը՝ կարմիր նռով',
+      screenshotAlt:
+        'Ornaments-ի գլխավոր էջը՝ գեղագրությամբ գրված Confidence բառով, ստուդիան բացելու կոճակով և օրական անվճար պատկերներ ստեղծելու առաջարկով։',
     },
     'rail-atlas': {
       description:

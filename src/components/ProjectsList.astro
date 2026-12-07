@@ -1,20 +1,47 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import ImageLightbox from './ImageLightbox.astro';
 import ProjectCard from './ProjectCard.astro';
-import { localizeProject, type Locale } from '../i18n';
+import { getMessages, localizeProject, type Locale } from '../i18n';
 import { projectStories, storyLabels } from '../data/project-stories';
 import ayeride from '../assets/projects/ayeride.png';
 import railAtlas from '../assets/projects/rail-atlas.jpg';
 import scranbook from '../assets/projects/scranbook.png';
 import neukBike from '../assets/projects/neuk-bike.png';
+import ornamentsHomepage from '../assets/projects/ornaments-homepage.jpg';
+import ornamentsConfidence from '../assets/projects/ornaments-confidence.jpg';
+import ornamentsAnna from '../assets/projects/ornaments-anna.jpg';
 import vuemarkik from '../assets/projects/vuemarkik.png';
 import cmdtime from '../content/projects/cmdtime-screenshot.png';
 
 interface Props { projects: CollectionEntry<'projects'>[]; locale?: Locale }
 const { projects, locale = 'en' } = Astro.props;
 const labels = storyLabels[locale];
-const screenshots = { ayeride, 'rail-atlas': railAtlas, scranbook, vuemarkik, 'neuk-bike': neukBike, cmdtime };
+const lightboxId = 'projects-lightbox';
+const screenshots = { ayeride, 'rail-atlas': railAtlas, scranbook, vuemarkik, 'neuk-bike': neukBike, cmdtime, ornaments: ornamentsHomepage };
+const artworkExamples = {
+  ornaments: [
+    {
+      title: 'Confidence',
+      image: ornamentsConfidence,
+      alt: {
+        en: 'Confidence in English calligraphy with green leaves and gold ornament',
+        es: 'Confidence en caligrafía inglesa con hojas verdes y adornos dorados',
+        hy: 'Confidence բառը՝ անգլերեն գեղագրությամբ, կանաչ տերևներով և ոսկեգույն զարդերով',
+      },
+    },
+    {
+      title: 'Աննա (Anna)',
+      image: ornamentsAnna,
+      alt: {
+        en: 'Anna in Armenian calligraphy with red pomegranates and green leaves',
+        es: 'Anna en caligrafía armenia con granadas rojas y hojas verdes',
+        hy: 'Աննա անունը՝ հայկական գեղագրությամբ, կարմիր նռներով և կանաչ տերևներով',
+      },
+    },
+  ],
+};
 ---
 
 <div class="projects-list">
@@ -22,15 +49,32 @@ const screenshots = { ayeride, 'rail-atlas': railAtlas, scranbook, vuemarkik, 'n
     const copy = localizeProject(project, locale);
     const story = projectStories[project.id]?.[locale];
     const screenshot = screenshots[project.id as keyof typeof screenshots];
+    const examples = artworkExamples[project.id as keyof typeof artworkExamples];
+    const screenshotAlt = story?.alt ?? copy.screenshotAlt ?? copy.imageAlt ?? project.data.name;
+    const gallery = screenshot && [
+      { src: screenshot.src, alt: screenshotAlt, label: project.data.name },
+      ...(examples ?? []).map(({ image, alt, title }) => ({ src: image.src, alt: alt[locale], label: title })),
+    ];
     return (
       <section class:list={['project-entry', { 'project-entry--story': story || screenshot }]} aria-label={project.data.name}>
         <ProjectCard {...project.data} description={copy.description} imageAlt={copy.imageAlt} locale={locale} />
         {(story || screenshot) && (
           <div class="project-story">
             {screenshot && (
-              <a class="project-story__preview" href={screenshot.src} target="_blank" rel="noopener" aria-label={`${labels.image}: ${project.data.name}`}>
-                <Image src={screenshot} alt={story?.alt ?? copy.screenshotAlt ?? copy.imageAlt ?? project.data.name} width={800} format="webp" loading="lazy" />
-                <span>{labels.image} <i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>
+              <a
+                class="project-story__preview"
+                href={screenshot.src}
+                target="_blank"
+                rel="noopener"
+                aria-label={`${labels.image}: ${project.data.name}`}
+                aria-haspopup="dialog"
+                aria-controls={lightboxId}
+                data-lightbox-trigger={lightboxId}
+                data-lightbox-label={project.data.name}
+                data-lightbox-media={JSON.stringify(gallery)}
+              >
+                <Image src={screenshot} alt={screenshotAlt} width={800} format="webp" loading="lazy" />
+                <span>{labels.image} <i class:list={['ph', examples ? 'ph-images' : 'ph-arrows-out']} aria-hidden="true"></i></span>
               </a>
             )}
             {story && (<>
@@ -49,6 +93,10 @@ const screenshots = { ayeride, 'rail-atlas': railAtlas, scranbook, vuemarkik, 'n
     );
   })}
 </div>
+
+{projects.some(project => Object.hasOwn(screenshots, project.id)) && (
+  <ImageLightbox id={lightboxId} label={getMessages(locale).projects.heading} {locale} />
+)}
 
 <style>
   .project-entry--story { margin-bottom: 2.75rem; }
