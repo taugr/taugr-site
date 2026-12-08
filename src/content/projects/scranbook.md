@@ -6,7 +6,7 @@ type: open-source
 tech: [typescript, nextjs, pwa, indexeddb, local-first, vision-ai]
 github: https://github.com/taugr/scranbook
 url: https://scranbook.labs.tau.gr/
-featured: true
+featured: false
 image: ./scranbook-icon.svg
 imageAlt: Scranbook app icon
 ---

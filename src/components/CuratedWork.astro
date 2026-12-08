@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import neukBike from '../assets/projects/neuk-bike.png';
-import scranbook from '../assets/projects/scranbook.png';
+import ornaments from '../assets/projects/ornaments-homepage.jpg';
 import jevThumbnail from '../assets/essays/jev-moderation/jev-moderation-hero-390.webp';
 import { projectStories } from '../data/project-stories';
 import { essayPath, essaySlug, getLocalizedPosts } from '../data/essays';
@@ -10,21 +10,20 @@ import { localizeProject, localizedPath, LOCALES, type Locale } from '../i18n';
 
 const { locale = 'en' as Locale } = Astro.props;
 const posts = await getLocalizedPosts(locale);
-const projects = await getCollection('projects');
+const featuredProjects = await getCollection('projects', ({ data }) => data.featured);
 const investigations = await getCollection('research', ({ data }) => !data.draft);
 const essay = posts.find(post => essaySlug(post) === 'gradient-descent-can-do-math-better-than-you');
 const jev = investigations.find(post => post.id === 'evaluating-jev-for-content-moderation');
-const selectedProjects = ['neuk-bike', 'scranbook', 'aisdk-dt'].map(id => projects.find(project => project.id === id)).filter(Boolean);
-const projectScreenshots = { 'neuk-bike': neukBike, scranbook };
+const projectScreenshots = { 'neuk-bike': neukBike, ornaments };
 const items = [
-  ...(essay ? [{ title: essay.data.title, description: essay.data.description, date: essay.data.date, type: 'Essay', index: localizedPath(locale, 'essays'), href: essayPath(essay), updated: false, image: essay.data.image, imageAlt: essay.data.imageAlt ?? essay.data.title, logo: false }] : []),
-  ...(jev ? [{ title: jev.data.title, description: jev.data.description, date: jev.data.date, type: 'Research', index: '/research/', href: `/research/${jev.id}/`, updated: true, image: jevThumbnail, imageAlt: jev.data.imageAlt ?? jev.data.title, logo: false }] : []),
-  ...selectedProjects.map(project => {
+  ...(essay ? [{ title: essay.data.title, description: essay.data.description, date: essay.data.date, type: 'Essay', index: localizedPath(locale, 'essays'), href: essayPath(essay), updated: false, image: essay.data.image, imageAlt: essay.data.imageAlt ?? essay.data.title, logo: false, pinned: false }] : []),
+  ...(jev ? [{ title: jev.data.title, description: jev.data.description, date: jev.data.date, type: 'Research', index: '/research/', href: `/research/${jev.id}/`, updated: true, image: jevThumbnail, imageAlt: jev.data.imageAlt ?? jev.data.title, logo: false, pinned: false }] : []),
+  ...featuredProjects.map(project => {
     const screenshot = projectScreenshots[project.id as keyof typeof projectScreenshots];
     const copy = localizeProject(project, locale);
-    return { title: project.data.name, description: copy.description, date: project.data.date, type: 'Project', index: localizedPath(locale, 'projects'), href: project.data.url ?? project.data.github, updated: false, image: screenshot ?? project.data.image, imageAlt: screenshot ? projectStories[project.id]?.en.alt ?? project.data.screenshotAlt ?? project.data.name : copy.imageAlt ?? project.data.name, logo: !screenshot };
+    return { title: project.data.name, description: copy.description, date: project.data.date, type: 'Project', index: localizedPath(locale, 'projects'), href: project.data.url ?? project.data.github, updated: false, image: screenshot ?? project.data.image, imageAlt: screenshot ? copy.screenshotAlt ?? projectStories[project.id]?.en.alt ?? project.data.name : copy.imageAlt ?? project.data.name, logo: !screenshot, pinned: project.id === 'ornaments' };
   }),
-].sort((a, b) => b.date.getTime() - a.date.getTime());
+].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.date.getTime() - a.date.getTime());
 ---
 
 <section id="recent-work" class="home-section" aria-labelledby="recent-work-title">
